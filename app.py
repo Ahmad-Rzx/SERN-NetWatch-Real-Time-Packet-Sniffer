@@ -1,12 +1,4 @@
 #!/usr/bin/env python3
-"""
-╔══════════════════════════════════════════════════════╗
-║  FUTURE GADGET LAB NO.8 — NETWORK DIVISION          ║
-║  SERN NET-WATCH // Codename: EL PSY KONGROO         ║
-║  Unauthorized access to SERN terminals prohibited.  ║
-╚══════════════════════════════════════════════════════╝
-"""
-
 import os
 import csv
 import json
@@ -16,11 +8,9 @@ import threading
 from datetime import datetime
 from flask import Flask, render_template, jsonify, request
 from flask_socketio import SocketIO
-
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'el-psy-kongroo-1048596'
 socketio = SocketIO(app, cors_allowed_origins="*", async_mode='threading')
-
 # ── Port → Service Map ──────────────────────────────────────────────────────
 PORT_SERVICES = {
     20: 'FTP-DATA', 21: 'FTP', 22: 'SSH', 23: 'TELNET',
@@ -75,7 +65,6 @@ def _stats_dict():
         'avg_size': avg
     }
 
-# ── Real Packet Sniffing (Scapy) ─────────────────────────────────────────────
 def real_sniff():
     """Attempt live packet capture using Scapy. Requires root/admin."""
     try:
@@ -104,7 +93,6 @@ def real_sniff():
     except Exception:
         return False
 
-# ── Simulation Mode ───────────────────────────────────────────────────────────
 SRC_IPS  = ['192.168.1.5','192.168.1.12','10.0.0.5','172.16.0.3','192.168.0.101','10.10.10.5','192.168.1.42']
 DST_IPS  = ['8.8.8.8','1.1.1.1','142.250.80.100','52.84.12.7','151.101.65.140','192.168.1.1','104.26.10.233']
 PROTOS   = ['TCP','TCP','TCP','TCP','UDP','UDP','ICMP']
@@ -130,7 +118,6 @@ def simulate_traffic():
         })
         time.sleep(random.uniform(0.3, 1.2))
 
-# ── Routes ───────────────────────────────────────────────────────────────────
 @app.route('/')
 def index():
     return render_template('index.html')
@@ -140,16 +127,12 @@ def start_monitoring():
     global is_monitoring, monitor_thread, packets, stats, sniff_mode
     if is_monitoring:
         return jsonify({'status': 'already_running', 'mode': sniff_mode})
-
-    # Reset state
     packets.clear()
     stats.update({'total':0,'tcp':0,'udp':0,'icmp':0,'total_size':0})
     if os.path.exists(LOG_FILE):
         os.remove(LOG_FILE)
 
     is_monitoring = True
-
-    # Try real sniffing in background; fall back to simulation
     def _start():
         global sniff_mode
         if real_sniff():
@@ -161,7 +144,6 @@ def start_monitoring():
     monitor_thread = threading.Thread(target=_start, daemon=True)
     monitor_thread.start()
 
-    # Give Scapy a moment to fail or succeed
     time.sleep(0.3)
     return jsonify({'status': 'started', 'mode': sniff_mode})
 
